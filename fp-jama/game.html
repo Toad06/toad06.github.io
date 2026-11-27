@@ -59,6 +59,11 @@
 			outline: none;
 			cursor: text;
 		}
+		#walkthrough {
+			display: block;
+			font-size: 36px;
+			font-weight: bold;
+		}
 	</style>
 	<script>
 		window.RufflePlayer = {
@@ -96,7 +101,7 @@
 			// Fonction appelée depuis "intro.swf".
 			window.setGameSWF = function() {
 				var pseudo = window.location.href.split("?pseudo=")[1] || "Joueur";
-				pseudo = encodeURIComponent(decodeURIComponent(pseudo)); // dans le cas où certains navigateurs feraient les choses différemment
+				pseudo = encodeURIComponent(decodeURIComponent(pseudo)); // Dans le cas où certains navigateurs feraient les choses différemment...
 				setSWF("gameSWF", "data/game.swf?__v=" + version, "pseudo=" + pseudo, "window");
 			};
 		})();
@@ -135,6 +140,101 @@
 			}
 			notif.style.display = "block";
 		}
+
+		// Système d'aide dont le fonctionnement est indépendant du jeu.
+		// Utilise la fonction "showNotification" au-dessus.
+		window.addEventListener("keyup", function(event) {
+			var notif = document.getElementById("notification");
+			var p = notif.querySelector("p.text");
+			var symbols = { " ": ["↻", "🔄"], "ArrowLeft": ["←", "⬅️"], "ArrowUp": ["↑", "⬆️"], "ArrowRight": ["→", "➡️"], "ArrowDown": ["↓", "⬇️"] };
+			var key = event.key;
+			if(key === "F3" || key === "F4") {
+				// Indique (F3) ou créé (F4) la solution à suivre.
+				event.preventDefault();
+				var readMode = key === "F3";
+				var walkthrough = "";
+				if(readMode) {
+					var userWalkthrough = prompt("Vous souhaitez suivre une solution : veuillez l'indiquer dans le champ ci-dessous.\n\nChaque instruction sera affichée l'une après l'autre. Il est également possible d'utiliser à tout moment les touches de page ⇞ et ⇟ pour aller à l'instruction suivante ou précédente.", "");
+					if(userWalkthrough === null) return;
+					userWalkthrough = userWalkthrough.trim();
+					var values = Object.values(symbols);
+					for(var i = 0; i < userWalkthrough.length; i++) {
+						var c = userWalkthrough[i];
+						for(var j = 0; j < values.length; j++) {
+							var value = values[j];
+							if(value[0] === c) {
+								walkthrough += value[1];
+							}
+						}
+					}
+					if(walkthrough.length === 0) return;
+				} else {
+					if(!confirm("Vous souhaitez créer une solution : le jeu est prêt à enregistrer votre saisie.\n\nAttention, une seule action est enregistrée par touche appuyée : si plusieurs actions consécutives impliquent la même touche, il faudra appuyer sur cette touche autant de fois que nécessaire.")) {
+						return;
+					}
+				}
+				showNotification([
+					readMode ? "Suivez l'aide interactive pour réussir le niveau." : "Le jeu enregistre votre saisie. Appuyez sur la touche Entrée une fois l'opération terminée. Ne fermez pas cette fenêtre.",
+					null
+				]);
+				var span = document.createElement("span");
+				span.id = "walkthrough";
+				span._mode = readMode ? "read" : "write";
+				span._walkthrough = walkthrough;
+				span._position = 0;
+				span.textContent = readMode ? walkthrough.substring(0, 2) : "";
+				p.appendChild(span);
+			} else {
+				// Une solution est en cours de lecture ou d'écriture.
+				if(notif.style.display === "none") return;
+				var w = document.querySelector("span#walkthrough");
+				if(w === null) return;
+				var getContent = function(str, pos, showPos = true) {
+					// Affichage sous forme d'émojis, toujours 2 unités de code UTF-16 dans notre situation.
+					return str.substring(pos, pos + 2) + (showPos ? ("(" + (1 + pos / 2) + "/" + (str.length / 2) + ")") : "");
+				};
+				switch(key) {
+					case " ":
+					case "ArrowLeft":
+					case "ArrowUp":
+					case "ArrowRight":
+					case "ArrowDown":
+						if(w._mode === "read") {
+							var currentContent = getContent(w._walkthrough, w._position, false);
+							if(currentContent === symbols[key][1]) {
+								w._position += 2;
+								if(w._position < w._walkthrough.length) {
+									w.textContent = getContent(w._walkthrough, w._position);
+								} else {
+									w._position = w._walkthrough.length + 2;
+									w.textContent = "✅";
+								}
+							}
+						} else {
+							w._walkthrough += symbols[key][0];
+						}
+						break;
+					case "PageUp":
+					case "PageDown":
+						if(w._mode === "read") {
+							var up = key === "PageUp";
+							var pos = w._position + (up ? 2 : -2);
+							if(pos >= 0 && pos < w._walkthrough.length) {
+								w._position = pos;
+								w.textContent = getContent(w._walkthrough, pos);
+							}
+						}
+						break;
+					case "Enter":
+						if(!(w._mode === "read")) {
+							if(w._walkthrough.length > 0) {
+								showNotification(["Voici la solution créée. Il est recommandé de la vérifier avant de la partager.", w._walkthrough]);
+							}
+						}
+						break;
+				}
+			}
+		}, false);
 	</script>
 </body>
 </html>

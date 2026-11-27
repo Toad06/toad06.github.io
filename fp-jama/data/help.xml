@@ -38,6 +38,11 @@
 			<li><b>Touche Échap :</b> Revenir au menu précédent ou à l'écran-titre.</li>
 			<li><b>Touche CTRL :</b> Dans les menus avec pagination, maintenir cette touche enfoncée tout en cliquant sur les boutons de navigation (page suivante ou précédente) permet de sauter 10 pages à la fois.</li>
 		</ul>
+		<p>La version de ce jeu, quand elle est exécutée dans un navigateur, implémente un système d'aide utile pour les énigmes les plus retorses. Certaines solutions sont disponibles <a href="walkthroughs.txt" target="_blank">dans le fichier <i>walkthroughs.txt</i></a>.</p>
+		<ul>
+			<li><b>Touche F3 :</b> Lire une solution.</li>
+			<li><b>Touche F4 :</b> Créer une solution.</li>
+		</ul>
 		<p>Enfin, la version de ce jeu offre la possibilité d'afficher à tout moment les informations de débogage.</p>
 		<ul>
 			<li><b>Touche F1 :</b> Activer ou désactiver le mode de débogage.</li>
